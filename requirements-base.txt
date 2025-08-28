@@ -1,0 +1,45 @@
+# Core AI/ML
+strands-agents==0.1.0
+mem0ai[graph,extras]==0.0.20
+anthropic==0.30.0
+openai==1.35.0
+
+# Vector Database
+chromadb==0.4.24
+faiss-cpu==1.8.0
+
+# Graph Database
+neo4j==5.19.0
+networkx==3.3
+
+# Web Framework
+fastapi==0.111.0
+uvicorn[standard]==0.30.1
+websockets==12.0
+python-multipart==0.0.9
+
+# Document Processing
+pypdf==4.2.0
+python-docx==1.1.0
+python-pptx==0.6.23
+pillow==10.3.0
+pytesseract==0.3.10
+pdfplumber==0.11.0
+
+# NLP & Embeddings
+sentence-transformers==3.0.0
+transformers==4.41.0
+tiktoken==0.7.0
+
+# Utils
+python-dotenv==1.0.1
+pydantic==2.7.0
+pydantic-settings==2.3.0
+httpx==0.27.0
+tenacity==8.3.0
+pyyaml==6.0.1
+cryptography==42.0.7
+
+# Logging & Monitoring
+loguru==0.7.2
+prometheus-client==0.20.0
