@@ -18,8 +18,8 @@ from enum import Enum
 from mem0 import Memory
 
 # Local imports
-from ..database.neo4j_manager import Neo4jManager
-from ..database.chromadb_manager import ChromaDBManager
+from database.neo4j_manager import Neo4jManager
+from database.chromadb_manager import ChromaDBManager
 
 # Logging
 import logging
@@ -90,8 +90,8 @@ class Mem0MemoryManager:
         # Initialize Mem0 configuration
         config = self._load_config(config_path)
         
-        # Initialize Mem0 Memory
-        self.memory = Memory(config)
+        # Initialize Mem0 Memory - pass the dictionary directly
+        self.memory = Memory.from_config(config_dict=config)
         
         # Initialize database managers
         self.neo4j = neo4j_manager
@@ -118,8 +118,8 @@ class Mem0MemoryManager:
                 "provider": "chroma",
                 "config": {
                     "collection_name": "mem0_memories",
-                    "embedding_model": "text-embedding-ada-002",
-                    "persist_directory": "./data/mem0"
+                    "path": "./data/mem0"  # Changed from persist_directory to path
+                    # Removed embedding_model as it's not allowed here
                 }
             },
             "llm": {
@@ -132,7 +132,7 @@ class Mem0MemoryManager:
             "embedder": {
                 "provider": "openai",
                 "config": {
-                    "model": "text-embedding-ada-002"
+                    "model": "text-embedding-ada-002"  # Embedding model is configured here
                 }
             },
             "history_db": {

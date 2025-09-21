@@ -1,0 +1,146 @@
+{
+  "checkpoint_id": "1.2",
+  "name": "Dependencies Installation",
+  "timestamp": "2025-08-27T21:54:04.943463",
+  "venv_path": "/Users/abluhm/AI_Projects/multimodal-ai-agent/venv",
+  "status": "partial",
+  "errors": [
+    "Failed to install: chromadb==0.4.24"
+  ],
+  "installed_packages": [
+    {
+      "name": "strands-agents==0.1.0",
+      "status": "pending"
+    },
+    {
+      "name": "mem0ai[graph,extras]==0.0.20",
+      "status": "installed"
+    },
+    {
+      "name": "anthropic==0.30.0",
+      "status": "installed"
+    },
+    {
+      "name": "openai==1.35.0",
+      "status": "installed"
+    },
+    {
+      "name": "chromadb==0.4.24",
+      "status": "failed",
+      "error": "  error: subprocess-exited-with-error\n  \n  \u00d7 Building wheel for chroma-hnswlib (pyproject.toml) did not run successfully.\n  \u2502 exit code: 1\n  \u2570\u2500> [318 lines of output]\n      running bdist_wheel\n      r"
+    },
+    {
+      "name": "faiss-cpu==1.8.0",
+      "status": "installed"
+    },
+    {
+      "name": "neo4j==5.19.0",
+      "status": "installed"
+    },
+    {
+      "name": "networkx==3.3",
+      "status": "installed"
+    },
+    {
+      "name": "fastapi==0.111.0",
+      "status": "installed"
+    },
+    {
+      "name": "uvicorn[standard]==0.30.1",
+      "status": "installed"
+    },
+    {
+      "name": "websockets==12.0",
+      "status": "installed"
+    },
+    {
+      "name": "python-multipart==0.0.9",
+      "status": "installed"
+    },
+    {
+      "name": "pypdf==4.2.0",
+      "status": "installed"
+    },
+    {
+      "name": "python-docx==1.1.0",
+      "status": "installed"
+    },
+    {
+      "name": "python-pptx==0.6.23",
+      "status": "installed"
+    },
+    {
+      "name": "pillow==10.3.0",
+      "status": "installed"
+    },
+    {
+      "name": "pytesseract==0.3.10",
+      "status": "installed"
+    },
+    {
+      "name": "pdfplumber==0.11.0",
+      "status": "installed"
+    },
+    {
+      "name": "sentence-transformers==3.0.0",
+      "status": "installed"
+    },
+    {
+      "name": "transformers==4.41.0",
+      "status": "installed"
+    },
+    {
+      "name": "tiktoken==0.7.0",
+      "status": "installed"
+    },
+    {
+      "name": "python-dotenv==1.0.1",
+      "status": "installed"
+    },
+    {
+      "name": "pydantic==2.7.0",
+      "status": "installed"
+    },
+    {
+      "name": "pydantic-settings==2.3.0",
+      "status": "installed"
+    },
+    {
+      "name": "httpx==0.27.0",
+      "status": "installed"
+    },
+    {
+      "name": "tenacity==8.3.0",
+      "status": "installed"
+    },
+    {
+      "name": "pyyaml==6.0.1",
+      "status": "installed"
+    },
+    {
+      "name": "cryptography==42.0.7",
+      "status": "installed"
+    },
+    {
+      "name": "loguru==0.7.2",
+      "status": "installed"
+    },
+    {
+      "name": "prometheus-client==0.20.0",
+      "status": "installed"
+    }
+  ],
+  "validation_results": {
+    "fastapi": true,
+    "pydantic": true,
+    "anthropic": true,
+    "openai": true,
+    "chromadb": false,
+    "neo4j": true,
+    "mem0ai": null,
+    "pypdf": true,
+    "pytesseract": true
+  },
+  "next_checkpoint": "1.3",
+  "recovery_command": "python scripts/checkpoint_1_2_deps.py --reinstall"
+}

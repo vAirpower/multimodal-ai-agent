@@ -1,0 +1,312 @@
+# Production-specific Docker Compose configuration
+# This file extends docker-compose.yml with production settings
+version: '3.8'
+
+services:
+  # Backend API Service - Production Settings
+  backend:
+    environment:
+      NODE_ENV: production
+      LOG_LEVEL: info
+      SENTRY_DSN: ${SENTRY_DSN}
+      RATE_LIMIT_MAX: 100
+      RATE_LIMIT_WINDOW: 60
+      # Production database pool settings
+      DB_POOL_MIN: 10
+      DB_POOL_MAX: 50
+      DB_CONNECTION_TIMEOUT: 30000
+      # Security settings
+      SECURE_COOKIES: "true"
+      CORS_ORIGINS: https://${PROD_DOMAIN}
+      # Performance settings
+      WORKERS: 8
+      MAX_REQUESTS: 1000
+      MAX_REQUESTS_JITTER: 50
+    deploy:
+      replicas: 3
+      resources:
+        limits:
+          cpus: '2'
+          memory: 4G
+        reservations:
+          cpus: '1'
+          memory: 2G
+      restart_policy:
+        condition: any
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "10"
+        labels: "service=backend,env=production"
+
+  # Frontend Web Application - Production Settings
+  frontend:
+    environment:
+      NODE_ENV: production
+      VITE_API_URL: https://api.${PROD_DOMAIN}
+      VITE_WS_URL: wss://api.${PROD_DOMAIN}
+      VITE_SENTRY_DSN: ${FRONTEND_SENTRY_DSN}
+      VITE_GA_TRACKING_ID: ${GA_TRACKING_ID}
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+      restart_policy:
+        condition: any
+        delay: 5s
+        max_attempts: 3
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+        labels: "service=frontend,env=production"
+
+  # PostgreSQL Database - Production Settings
+  postgres:
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=en_US.UTF-8"
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backup:/backup
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 4G
+        reservations:
+          cpus: '1'
+          memory: 2G
+    secrets:
+      - db_password
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+  # Redis Cache - Production Settings
+  redis:
+    command: >
+      redis-server
+      --appendonly yes
+      --appendfsync everysec
+      --maxmemory 2gb
+      --maxmemory-policy allkeys-lru
+      --requirepass ${REDIS_PASSWORD}
+      --tcp-backlog 511
+      --tcp-keepalive 300
+      --timeout 0
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 1G
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+  # ChromaDB - Production Settings
+  chromadb:
+    environment:
+      CHROMA_SERVER_AUTH_PROVIDER: chromadb.auth.token.TokenAuthServerProvider
+      CHROMA_SERVER_AUTH_CREDENTIALS_FILE: /run/secrets/chroma_token
+      ANONYMIZED_TELEMETRY: "False"
+      ALLOW_RESET: "False"
+      IS_PERSISTENT: "True"
+      PERSIST_DIRECTORY: /chroma/chroma
+    volumes:
+      - chromadb_data:/chroma/chroma
+      - chromadb_backup:/backup
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 4G
+        reservations:
+          cpus: '1'
+          memory: 2G
+    secrets:
+      - chroma_token
+
+  # Neo4j - Production Settings
+  neo4j:
+    environment:
+      NEO4J_AUTH: ${NEO4J_USER}/${NEO4J_PASSWORD}
+      NEO4J_dbms_memory_pagecache_size: 2G
+      NEO4J_dbms_memory_heap_max__size: 2G
+      NEO4J_dbms_memory_heap_initial__size: 1G
+      NEO4J_dbms_connector_bolt_thread__pool__max__size: 400
+      NEO4J_dbms_connector_http_thread__pool__max__size: 200
+      NEO4J_dbms_logs_query_enabled: "INFO"
+      NEO4J_dbms_logs_query_threshold: 5s
+      NEO4J_dbms_checkpoint_interval_time: 15m
+      NEO4J_dbms_checkpoint_interval_tx: 100000
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+      - neo4j_backup:/backup
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 6G
+        reservations:
+          cpus: '1'
+          memory: 3G
+
+  # Nginx Load Balancer
+  nginx:
+    image: nginx:alpine
+    container_name: multimodal-nginx-lb
+    restart: always
+    volumes:
+      - ./nginx/nginx-prod.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - app-network
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+  # Prometheus Monitoring
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: multimodal-prometheus
+    restart: always
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=30d'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--web.enable-lifecycle'
+    networks:
+      - app-network
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 2G
+
+  # Grafana Dashboard
+  grafana:
+    image: grafana/grafana:latest
+    container_name: multimodal-grafana
+    restart: always
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD_FILE: /run/secrets/grafana_password
+      GF_INSTALL_PLUGINS: grafana-piechart-panel,grafana-worldmap-panel
+      GF_SERVER_ROOT_URL: https://grafana.${PROD_DOMAIN}
+      GF_SMTP_ENABLED: "true"
+      GF_SMTP_HOST: ${SMTP_HOST}:${SMTP_PORT}
+      GF_SMTP_USER: ${SMTP_USER}
+      GF_SMTP_PASSWORD: ${SMTP_PASSWORD}
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+    ports:
+      - "3001:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - app-network
+    secrets:
+      - grafana_password
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+  # Loki for Log Aggregation
+  loki:
+    image: grafana/loki:latest
+    container_name: multimodal-loki
+    restart: always
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./monitoring/loki-config.yml:/etc/loki/local-config.yaml:ro
+      - loki_data:/loki
+    command: -config.file=/etc/loki/local-config.yaml
+    networks:
+      - app-network
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
+
+  # Promtail for Log Collection
+  promtail:
+    image: grafana/promtail:latest
+    container_name: multimodal-promtail
+    restart: always
+    volumes:
+      - ./monitoring/promtail-config.yml:/etc/promtail/config.yml:ro
+      - /var/log:/var/log:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+    command: -config.file=/etc/promtail/config.yml
+    networks:
+      - app-network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+
+# Secrets
+secrets:
+  db_password:
+    external: true
+  chroma_token:
+    external: true
+  grafana_password:
+    external: true
+
+# Additional Production Volumes
+volumes:
+  chromadb_backup:
+    driver: local
+  neo4j_backup:
+    driver: local
+  loki_data:
+    driver: local

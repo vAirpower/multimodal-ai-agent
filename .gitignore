@@ -1,3 +1,9 @@
+# Environment variables
+.env
+.env.local
+.env.production
+*.env
+
 # Python
 __pycache__/
 *.py[cod]
@@ -6,8 +12,23 @@ __pycache__/
 .Python
 env/
 venv/
-ENV/
 .venv
+ENV/
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
 
 # IDE
 .vscode/
@@ -15,35 +36,30 @@ ENV/
 *.swp
 *.swo
 *~
-
-# Project specific
-.env
-*.log
-data/embeddings/*
-data/graph/*
-data/cache/*
-data/temp/*
-!data/*/.gitkeep
-.checkpoints/*.json
-logs/*
-!logs/.gitkeep
-
-# Frontend
-frontend/node_modules/
-frontend/.next/
-frontend/out/
-frontend/build/
-frontend/dist/
-
-# OS
 .DS_Store
-Thumbs.db
+
+# Docker volumes
+postgres_data/
+neo4j_data/
+redis_data/
+chroma_data/
+backend/chroma_data/
+
+# Logs
+*.log
+logs/
 
 # Testing
-.coverage
-htmlcov/
-.pytest_cache/
-.tox/
+coverage/
+*.coverage
+.hypothesis/
 
-# Documentation
-docs/_build/
+# Misc
+.cache
+*.bak
+*.tmp
+temp/
+
+# Test files with sensitive data
+test_*.py
+!test_setup.py

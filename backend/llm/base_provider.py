@@ -12,6 +12,25 @@ import logging
 logger = logging.getLogger(__name__)
 
 
+class LLMProviderError(Exception):
+    """Base exception for LLM provider errors"""
+    pass
+
+
+class LLMError(Exception):
+    """General LLM error"""
+    pass
+
+
+@dataclass
+class LLMMessage:
+    """Represents a message in LLM conversation"""
+    role: str  # system, user, assistant, function
+    content: Union[str, List[Dict[str, Any]]]  # Text or multimodal content
+    name: Optional[str] = None  # For function messages
+    function_call: Optional[Dict[str, Any]] = None  # For function calls
+
+
 class ModelCapability(Enum):
     """Capabilities that models might support"""
     CHAT = "chat"
@@ -69,7 +88,7 @@ class LLMResponse:
     raw_response: Optional[Any] = None
 
 
-class BaseLLMProvider(ABC):
+class BaseProvider(ABC):
     """Abstract base class for LLM providers"""
     
     def __init__(self, api_key: str = None, **kwargs):

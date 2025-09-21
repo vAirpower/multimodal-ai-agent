@@ -11,17 +11,17 @@ from openai import OpenAI, AsyncOpenAI
 from openai.types.chat import ChatCompletion, ChatCompletionMessage
 
 from .base_provider import (
-    BaseLLMProvider, 
-    ModelCapability, 
-    ModelInfo, 
-    LLMRequest, 
+    BaseProvider,
+    ModelCapability,
+    ModelInfo,
+    LLMRequest,
     LLMResponse
 )
 
 logger = logging.getLogger(__name__)
 
 
-class OpenAIProvider(BaseLLMProvider):
+class OpenAIProvider(BaseProvider):
     """Provider implementation for OpenAI's GPT models"""
     
     # Model information as of August 2025

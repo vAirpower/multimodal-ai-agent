@@ -1,0 +1,26 @@
+{
+  "checkpoint": "4.2",
+  "name": "FastAPI Backend",
+  "passed": false,
+  "errors": [
+    "Missing package: python-jose (JWT handling)",
+    "Missing package: python-multipart (Form data handling)",
+    "Model missing: AgentQuery",
+    "Model missing: ChatMessage",
+    "Model missing: DocumentUpload",
+    "Model missing: DocumentResponse",
+    "Model missing: MemoryCreate",
+    "Model missing: MemoryUpdate",
+    "Model missing: MemoryResponse",
+    "Model missing: ToolExecute",
+    "Model missing: ToolResponse",
+    "Model missing: UserCreate",
+    "Model missing: UserLogin",
+    "Model missing: Token",
+    "Model missing: User",
+    "Failed to import middleware: AuthUtils.create_access_token() missing 1 required positional argument: 'secret_key'",
+    "FastAPI app instance not found",
+    "Failed to test app startup: ChromaDBManager.__init__() got an unexpected keyword argument 'persist_directory'"
+  ],
+  "warnings": []
+}

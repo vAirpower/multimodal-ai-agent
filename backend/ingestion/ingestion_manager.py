@@ -26,10 +26,10 @@ from .document_parser import (
 
 # Embedding and storage
 from sentence_transformers import SentenceTransformer
-from ..database.chromadb_manager import ChromaDBManager
+from database.chromadb_manager import ChromaDBManager
 
 # LLM providers for advanced processing
-from ..llm import LLMProviderManager, create_default_manager
+from llm import LLMProviderManager, create_default_manager
 
 # Logging
 import logging
@@ -118,7 +118,7 @@ class DocumentIngestionManager:
         
         # Initialize ChromaDB
         self.chromadb = ChromaDBManager(
-            persist_directory=self.config.persistence_directory,
+            persist_path=self.config.persistence_directory,
             collection_name=self.config.collection_name
         )
         

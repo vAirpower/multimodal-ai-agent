@@ -1,0 +1,40 @@
+{
+  "timestamp": "2025-08-28T11:22:11.151780",
+  "checks": {
+    "directories": true,
+    "files": true,
+    "dependencies": true,
+    "configuration": true,
+    "checkpoints": {
+      "1.1": {
+        "name": "Project Structure Initialization",
+        "status": "completed",
+        "timestamp": "2025-08-27T16:46:11.634629",
+        "errors": 0
+      },
+      "unknown": {
+        "name": "Unknown",
+        "status": "warning",
+        "timestamp": "2025-08-27T21:55:38.291676",
+        "errors": 0
+      },
+      "1.2": {
+        "name": "Dependencies Installation",
+        "status": "partial",
+        "timestamp": "2025-08-27T21:54:04.943463",
+        "errors": 1
+      }
+    },
+    "git": true,
+    "services": {
+      "neo4j": false,
+      "chromadb": true
+    }
+  },
+  "issues": [],
+  "warnings": [
+    "API keys may not be configured in .env",
+    "Neo4j not accessible"
+  ],
+  "status": "warning"
+}

@@ -7,10 +7,17 @@ import asyncio
 import logging
 from typing import Dict, List, Any, Optional, AsyncGenerator
 from anthropic import Anthropic, AsyncAnthropic
-from anthropic.types import Message, TextBlock, ToolUseBlock
+# Import types - handle different SDK versions
+try:
+    from anthropic.types import MessageParam
+    from anthropic.types.beta import ToolsBetaMessage
+except ImportError:
+    # Fallback for different SDK versions
+    MessageParam = dict
+    ToolsBetaMessage = dict
 
 from .base_provider import (
-    BaseLLMProvider, 
+    BaseProvider, 
     ModelCapability, 
     ModelInfo, 
     LLMRequest, 
@@ -20,15 +27,15 @@ from .base_provider import (
 logger = logging.getLogger(__name__)
 
 
-class AnthropicProvider(BaseLLMProvider):
+class AnthropicProvider(BaseProvider):
     """Provider implementation for Anthropic's Claude models"""
     
-    # Model information as of August 2025
+    # Model information as of September 2025
     MODELS = {
-        "claude-3-5-sonnet-20240620": ModelInfo(
+        "claude-3-5-sonnet-20241022": ModelInfo(
             provider="anthropic",
-            model_id="claude-3-5-sonnet-20240620",
-            display_name="Claude 3.5 Sonnet",
+            model_id="claude-3-5-sonnet-20241022",
+            display_name="Claude 3.5 Sonnet (Latest)",
             capabilities=[
                 ModelCapability.CHAT,
                 ModelCapability.VISION,
@@ -42,7 +49,26 @@ class AnthropicProvider(BaseLLMProvider):
             cost_per_1k_output=0.015,
             supports_system_message=True,
             supports_multiple_images=True,
-            description="Most capable model with 200k context window"
+            description="Latest and most capable Claude 3.5 Sonnet model"
+        ),
+        "claude-3-5-sonnet-20240620": ModelInfo(
+            provider="anthropic",
+            model_id="claude-3-5-sonnet-20240620",
+            display_name="Claude 3.5 Sonnet (June 2024)",
+            capabilities=[
+                ModelCapability.CHAT,
+                ModelCapability.VISION,
+                ModelCapability.FUNCTION_CALLING,
+                ModelCapability.STREAMING,
+                ModelCapability.CODE_EXECUTION
+            ],
+            context_window=200000,
+            max_output_tokens=8192,
+            cost_per_1k_input=0.003,
+            cost_per_1k_output=0.015,
+            supports_system_message=True,
+            supports_multiple_images=True,
+            description="Previous Claude 3.5 Sonnet model with 200k context window"
         ),
         "claude-3-opus-20240229": ModelInfo(
             provider="anthropic",
@@ -149,8 +175,9 @@ class AnthropicProvider(BaseLLMProvider):
         self.client = Anthropic(api_key=api_key)
         self.async_client = AsyncAnthropic(api_key=api_key)
         
-        # Default model
-        self.default_model = kwargs.get('default_model', 'claude-3-5-sonnet-20240620')
+        # Default model - use environment variable or latest model
+        self.default_model = kwargs.get('default_model', 
+                                       os.getenv('DEFAULT_MODEL', 'claude-3-5-sonnet-20241022'))
     
     @property
     def provider_name(self) -> str:
@@ -268,15 +295,21 @@ class AnthropicProvider(BaseLLMProvider):
             content = ""
             function_call = None
             
-            for block in response.content:
-                if isinstance(block, TextBlock):
-                    content += block.text
-                elif isinstance(block, ToolUseBlock):
-                    function_call = {
-                        'id': block.id,
-                        'name': block.name,
-                        'arguments': block.input
-                    }
+            # Handle different response content formats
+            if hasattr(response, 'content'):
+                for block in response.content:
+                    # Check block type by attributes or type field
+                    if hasattr(block, 'text'):
+                        content += block.text
+                    elif hasattr(block, 'type'):
+                        if block.type == 'text':
+                            content += getattr(block, 'text', '')
+                        elif block.type == 'tool_use':
+                            function_call = {
+                                'id': getattr(block, 'id', ''),
+                                'name': getattr(block, 'name', ''),
+                                'arguments': getattr(block, 'input', {})
+                            }
             
             return LLMResponse(
                 content=content,
@@ -351,15 +384,21 @@ class AnthropicProvider(BaseLLMProvider):
             content = ""
             function_call = None
             
-            for block in response.content:
-                if isinstance(block, TextBlock):
-                    content += block.text
-                elif isinstance(block, ToolUseBlock):
-                    function_call = {
-                        'id': block.id,
-                        'name': block.name,
-                        'arguments': block.input
-                    }
+            # Handle different response content formats
+            if hasattr(response, 'content'):
+                for block in response.content:
+                    # Check block type by attributes or type field
+                    if hasattr(block, 'text'):
+                        content += block.text
+                    elif hasattr(block, 'type'):
+                        if block.type == 'text':
+                            content += getattr(block, 'text', '')
+                        elif block.type == 'tool_use':
+                            function_call = {
+                                'id': getattr(block, 'id', ''),
+                                'name': getattr(block, 'name', ''),
+                                'arguments': getattr(block, 'input', {})
+                            }
             
             return LLMResponse(
                 content=content,

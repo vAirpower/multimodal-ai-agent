@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from .base_provider import (
-    BaseLLMProvider,
+    BaseProvider,
     ModelCapability,
     ModelInfo,
     LLMRequest,
@@ -54,7 +54,7 @@ class LLMProviderManager:
         Args:
             config: Dictionary of provider configurations
         """
-        self.providers: Dict[str, BaseLLMProvider] = {}
+        self.providers: Dict[str, BaseProvider] = {}
         self.current_provider: Optional[str] = None
         self.current_model: Optional[str] = None
         self.fallback_chain: List[str] = []
@@ -112,7 +112,7 @@ class LLMProviderManager:
             logger.info(f"Set default provider to: {self.current_provider}")
     
     def register_provider(self, name: str, provider_type: Union[ProviderType, str],
-                         api_key: Optional[str] = None, **kwargs) -> BaseLLMProvider:
+                         api_key: Optional[str] = None, **kwargs) -> BaseProvider:
         """
         Register a new provider
         
@@ -169,7 +169,7 @@ class LLMProviderManager:
         """Get list of registered provider names"""
         return list(self.providers.keys())
     
-    def get_provider(self, name: Optional[str] = None) -> Optional[BaseLLMProvider]:
+    def get_provider(self, name: Optional[str] = None) -> Optional[BaseProvider]:
         """
         Get a provider instance
         

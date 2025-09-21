@@ -1,0 +1,390 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+  }
+}
+
+@layer base {
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-feature-settings: "rlig" 1, "calt" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: hsl(var(--secondary) / 0.2);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--secondary) / 0.4);
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: hsl(var(--secondary) / 0.6);
+}
+
+/* Custom Animations */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer 2s linear infinite;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.1) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+}
+
+/* Loading Skeleton */
+.skeleton {
+  @apply relative overflow-hidden;
+  background-color: hsl(var(--secondary) / 0.2);
+}
+
+.skeleton::after {
+  @apply absolute inset-0 animate-shimmer;
+  content: '';
+}
+
+/* Glass Morphism */
+.glass {
+  @apply backdrop-blur-md border;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.glass-dark {
+  @apply backdrop-blur-md border;
+  background-color: rgba(0, 0, 0, 0.2);
+  border-color: rgba(0, 0, 0, 0.2);
+}
+
+/* Chat Message Styling */
+.message-user {
+  background-color: hsl(var(--primary) / 0.1);
+  border-color: hsl(var(--primary) / 0.2);
+}
+
+.message-assistant {
+  background-color: hsl(var(--secondary) / 0.1);
+  border-color: hsl(var(--secondary) / 0.2);
+}
+
+.message-system {
+  background-color: hsl(217 91% 60% / 0.1);
+  border-color: hsl(217 91% 60% / 0.2);
+}
+
+/* Code Block Styling */
+.code-block {
+  @apply rounded-lg p-4 font-mono text-sm overflow-x-auto;
+  background-color: hsl(var(--secondary) / 0.2);
+}
+
+.code-inline {
+  @apply px-1.5 py-0.5 rounded text-sm font-mono;
+  background-color: hsl(var(--secondary) / 0.2);
+}
+
+/* Button Variants */
+.btn-primary {
+  @apply bg-blue-500 hover:bg-blue-600 text-white font-medium px-4 py-2 rounded-lg transition-all duration-200 hover:shadow-lg hover:scale-105 active:scale-95;
+}
+
+.btn-secondary {
+  @apply bg-gray-500 hover:bg-gray-600 text-white font-medium px-4 py-2 rounded-lg transition-all duration-200 hover:shadow-lg hover:scale-105 active:scale-95;
+}
+
+.btn-outline {
+  @apply border-2 border-blue-500 text-blue-500 hover:bg-blue-500 hover:text-white font-medium px-4 py-2 rounded-lg transition-all duration-200;
+}
+
+.btn-ghost {
+  @apply text-gray-300 font-medium px-4 py-2 rounded-lg transition-all duration-200;
+  background-color: transparent;
+}
+
+.btn-ghost:hover {
+  background-color: hsl(var(--secondary) / 0.2);
+}
+
+/* Input Field Styling */
+.input-field {
+  @apply border rounded-lg px-4 py-2 focus:outline-none focus:border-blue-500 focus:ring-2 transition-all duration-200;
+  background-color: hsl(var(--secondary) / 0.2);
+  border-color: hsl(var(--secondary) / 0.4);
+}
+
+.input-field:focus {
+  --tw-ring-color: rgb(59 130 246 / 0.2);
+}
+
+.textarea-field {
+  @apply border rounded-lg px-4 py-2 focus:outline-none focus:border-blue-500 focus:ring-2 transition-all duration-200 resize-none;
+  background-color: hsl(var(--secondary) / 0.2);
+  border-color: hsl(var(--secondary) / 0.4);
+}
+
+.textarea-field:focus {
+  --tw-ring-color: rgb(59 130 246 / 0.2);
+}
+
+/* Card Styling */
+.card {
+  @apply border rounded-xl p-6 backdrop-blur-sm;
+  background-color: hsl(var(--secondary) / 0.1);
+  border-color: hsl(var(--secondary) / 0.2);
+}
+
+.card-hover {
+  @apply hover:shadow-xl hover:scale-[1.02] transition-all duration-300 cursor-pointer;
+}
+
+.card-hover:hover {
+  background-color: hsl(var(--secondary) / 0.2);
+  border-color: hsl(var(--secondary) / 0.3);
+}
+
+/* Modal Overlay */
+.modal-overlay {
+  @apply fixed inset-0 backdrop-blur-sm z-50;
+  background-color: rgba(0, 0, 0, 0.6);
+}
+
+.modal-content {
+  @apply bg-gray-900 border rounded-2xl shadow-2xl;
+  border-color: hsl(var(--secondary) / 0.3);
+}
+
+/* Tooltip */
+.tooltip {
+  @apply absolute z-50 bg-gray-800 text-white text-xs px-2 py-1 rounded shadow-lg;
+}
+
+/* Dropdown Menu */
+.dropdown-menu {
+  @apply absolute z-50 bg-gray-900 border rounded-lg shadow-xl py-2;
+  border-color: hsl(var(--secondary) / 0.3);
+}
+
+.dropdown-item {
+  @apply px-4 py-2 transition-colors duration-200 cursor-pointer;
+}
+
+.dropdown-item:hover {
+  background-color: hsl(var(--secondary) / 0.2);
+}
+
+/* File Upload Zone */
+.upload-zone {
+  @apply border-2 border-dashed rounded-xl p-8 text-center hover:border-blue-500 transition-all duration-300;
+  border-color: hsl(var(--secondary) / 0.4);
+}
+
+.upload-zone:hover {
+  background-color: rgb(59 130 246 / 0.05);
+}
+
+.upload-zone-active {
+  @apply border-blue-500;
+  background-color: rgb(59 130 246 / 0.1);
+}
+
+/* Progress Bar */
+.progress-bar {
+  @apply relative h-2 rounded-full overflow-hidden;
+  background-color: hsl(var(--secondary) / 0.2);
+}
+
+.progress-fill {
+  @apply absolute inset-y-0 left-0 bg-gradient-to-r from-blue-500 to-blue-400 rounded-full transition-all duration-300;
+}
+
+/* Status Indicators */
+.status-online {
+  @apply w-2 h-2 bg-green-500 rounded-full animate-pulse;
+}
+
+.status-offline {
+  @apply w-2 h-2 bg-gray-500 rounded-full;
+}
+
+.status-busy {
+  @apply w-2 h-2 bg-yellow-500 rounded-full animate-pulse;
+}
+
+.status-error {
+  @apply w-2 h-2 bg-red-500 rounded-full animate-pulse;
+}
+
+/* Markdown Styling */
+.markdown-content h1 {
+  @apply text-3xl font-bold mb-4 mt-6;
+}
+
+.markdown-content h2 {
+  @apply text-2xl font-bold mb-3 mt-5;
+}
+
+.markdown-content h3 {
+  @apply text-xl font-bold mb-2 mt-4;
+}
+
+.markdown-content p {
+  @apply mb-4 leading-relaxed;
+}
+
+.markdown-content ul {
+  @apply list-disc list-inside mb-4 space-y-1;
+}
+
+.markdown-content ol {
+  @apply list-decimal list-inside mb-4 space-y-1;
+}
+
+.markdown-content blockquote {
+  @apply border-l-4 border-blue-500 pl-4 italic my-4;
+}
+
+.markdown-content code {
+  @apply px-1 py-0.5 rounded text-sm font-mono;
+  background-color: hsl(var(--secondary) / 0.2);
+}
+
+.markdown-content pre {
+  @apply rounded-lg p-4 overflow-x-auto mb-4;
+  background-color: hsl(var(--secondary) / 0.2);
+}
+
+.markdown-content a {
+  @apply text-blue-500 hover:text-blue-400 underline transition-colors;
+}
+
+/* Sidebar Navigation */
+.nav-item {
+  @apply flex items-center gap-3 px-4 py-2 rounded-lg transition-all duration-200 cursor-pointer;
+}
+
+.nav-item:hover {
+  background-color: hsl(var(--secondary) / 0.2);
+}
+
+.nav-item-active {
+  @apply text-blue-500 border-l-4 border-blue-500;
+  background-color: rgb(59 130 246 / 0.1);
+}
+
+/* Badge Styling */
+.badge {
+  @apply inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium;
+}
+
+.badge-primary {
+  @apply text-blue-400;
+  background-color: rgb(59 130 246 / 0.2);
+}
+
+.badge-secondary {
+  @apply text-gray-300;
+  background-color: hsl(var(--secondary) / 0.3);
+}
+
+.badge-success {
+  @apply text-green-400;
+  background-color: rgb(34 197 94 / 0.2);
+}
+
+.badge-warning {
+  @apply text-yellow-400;
+  background-color: rgb(234 179 8 / 0.2);
+}
+
+.badge-error {
+  @apply text-red-400;
+  background-color: rgb(239 68 68 / 0.2);
+}
+
+/* Tabs */
+.tab-list {
+  @apply flex gap-1 p-1 rounded-lg;
+  background-color: hsl(var(--secondary) / 0.1);
+}
+
+.tab-trigger {
+  @apply px-4 py-2 rounded-md transition-all duration-200 cursor-pointer;
+}
+
+.tab-trigger-active {
+  @apply text-blue-500;
+  background-color: hsl(var(--secondary) / 0.3);
+}
+
+/* Switch/Toggle */
+.switch {
+  @apply relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2;
+}
+
+.switch-checked {
+  @apply bg-blue-500;
+}
+
+.switch-unchecked {
+  background-color: hsl(var(--secondary) / 0.4);
+}
+
+.switch-thumb {
+  @apply inline-block h-4 w-4 transform rounded-full bg-white transition-transform;
+}
+
+/* Loading Spinner */
+.spinner {
+  @apply inline-block animate-spin rounded-full border-2 border-solid border-current border-r-transparent align-[-0.125em];
+}
+
+/* Focus States */
+.focus-ring {
+  @apply focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-900;
+}
